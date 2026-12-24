@@ -1,0 +1,32 @@
+seed: 42
+data:
+  domains: [All_Beauty, Health_and_Personal_Care]
+  raw_dir: data/raw
+  output_dir: data/processed
+  max_users: 10000
+  min_user_interactions: 3
+  min_item_interactions: 2
+  train_before: '2021-01-01'
+  test_from: '2022-01-01'
+  chunk_size: 50000
+training:
+  output_dir: artifacts/dev
+  models: [popular, itemknn, als, causal, masked]
+  history_modes: [cross, single]
+  k: 10
+  max_eval_users: 300
+  batch_size: 64
+  epochs: 5
+  patience: 2
+  learning_rate: 0.001
+  max_length: 32
+  dimension: 32
+  heads: 2
+  layers: 1
+  dropout: 0.1
+  mask_probability: 0.2
+  als_iterations: 8
+  als_regularization: 0.1
+  als_alpha: 20.0
+  knn_neighbors: 50
+  device: auto
