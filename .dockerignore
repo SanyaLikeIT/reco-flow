@@ -1,0 +1,11 @@
+.git
+.venv
+data
+artifacts
+allure-results
+test-results
+__pycache__
+.pytest_cache
+.ruff_cache
+.env
+docs/images

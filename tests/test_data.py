@@ -92,3 +92,39 @@ def test_configuration_rejects_reversed_cutoffs(tiny_config):
     data["data"]["test_from"] = "2020-01-01"
     with pytest.raises(ValidationError, match="precede"):
         Config.model_validate(data)
+
+
+def test_user_filter_cannot_leave_heldout_only_items_in_catalog(tiny_config):
+    tiny_config.data.raw_dir.mkdir()
+    rows = []
+    for user, products in [
+        ("alice", ["a", "b"]),
+        ("bob", ["a", "b"]),
+        ("carol", ["x", "y"]),
+        ("dave", ["x", "z"]),
+    ]:
+        rows.extend(
+            {"user_id": user, "parent_asin": item, "timestamp": 1500000000000 + step, "rating": 5}
+            for step, item in enumerate(products)
+        )
+    rows.append({"user_id": "alice", "parent_asin": "x", "timestamp": 1620000000000, "rating": 5})
+    with gzip.open(tiny_config.data.raw_dir / "All_Beauty.csv.gz", "wt") as stream:
+        pd.DataFrame(rows).to_csv(stream, index=False)
+    with gzip.open(tiny_config.data.raw_dir / "Health_and_Personal_Care.csv.gz", "wt") as stream:
+        pd.DataFrame(
+            [
+                {
+                    "user_id": user,
+                    "parent_asin": item,
+                    "timestamp": 1500000000100 + step,
+                    "rating": 5,
+                }
+                for user in ["alice", "bob"]
+                for step, item in enumerate(["h1", "h2"])
+            ]
+        ).to_csv(stream, index=False)
+    tiny_config.data.min_item_interactions = 2
+    prepare(tiny_config)
+    result = pd.read_csv(tiny_config.data.output_dir / "interactions.csv")
+    assert "x" not in result.parent_asin.tolist()
+    assert set(result.item_id) == set(result.loc[result.split.eq("train"), "item_id"])
