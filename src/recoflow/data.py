@@ -167,7 +167,7 @@ def prepare(config: Config) -> dict:
         frame = frame[frame.user_id.isin(users[users >= cfg.min_user_interactions].index)].copy()
         frequencies = frame.loc[frame.split.eq("train")].groupby(["domain", "parent_asin"]).size()
         catalog = set(frequencies[frequencies >= cfg.min_item_interactions].index)
-        frame = frame[
+        frame = frame.loc[
             [key in catalog for key in zip(frame.domain, frame.parent_asin, strict=True)]
         ].copy()
         if len(frame) == previous_size:

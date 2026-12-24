@@ -128,3 +128,21 @@ def test_user_filter_cannot_leave_heldout_only_items_in_catalog(tiny_config):
     result = pd.read_csv(tiny_config.data.output_dir / "interactions.csv")
     assert "x" not in result.parent_asin.tolist()
     assert set(result.item_id) == set(result.loc[result.split.eq("train"), "item_id"])
+
+
+def test_empty_core_raises_clear_error_after_cascading_user_removal(tiny_config):
+    tiny_config.data.raw_dir.mkdir()
+    rows = [
+        {"user_id": user, "parent_asin": item, "timestamp": 1500000000000 + step, "rating": 5}
+        for user, products in [("carol", ["x", "y"]), ("dave", ["x", "z"])]
+        for step, item in enumerate(products)
+    ]
+    for domain in tiny_config.data.domains:
+        with gzip.open(tiny_config.data.raw_dir / f"{domain}.csv.gz", "wt") as stream:
+            pd.DataFrame(
+                rows if domain == "All_Beauty" else [],
+                columns=["user_id", "parent_asin", "timestamp", "rating"],
+            ).to_csv(stream, index=False)
+    tiny_config.data.min_item_interactions = 2
+    with pytest.raises(ValueError, match="removed every interaction"):
+        prepare(tiny_config)
