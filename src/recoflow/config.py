@@ -18,6 +18,7 @@ class DataConfig(BaseModel):
     train_before: datetime
     test_from: datetime
     chunk_size: int = Field(default=50000, ge=1)
+    test_exclude_users_file: Path | None = None
 
     @model_validator(mode="after")
     def ordered_boundaries(self):

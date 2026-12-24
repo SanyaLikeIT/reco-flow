@@ -1,5 +1,6 @@
 .git
 .venv
+.venv-gpu
 data
 artifacts
 allure-results

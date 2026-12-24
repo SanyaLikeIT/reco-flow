@@ -19,5 +19,6 @@ def test_queries_include_only_strictly_prior_history_and_identical_eligibility()
     assert test["history"] == [1, 2, 3]
     assert test["single_history"] == [1, 3]
     assert test["target"] == 4
+    assert queries(frame, "test", 10, 42, exclude_users={"u"}) == []
     with pytest.raises(ValueError):
         queries(frame, "train", 10, 42)

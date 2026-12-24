@@ -42,22 +42,22 @@ def export(run: Path, prepared: Path, output: Path):
         )
         axis.set_ylabel("NDCG@10")
         axis.set_ylim(0, max(0.15, float(subset["ndcg@10"].max()) * 1.15))
-    fig.suptitle("Measured CPU development run · small warm-catalog cohort")
+    fig.suptitle(f"Measured recommendation run · {test['test_queries']} warm-catalog queries")
     fig.tight_layout()
     fig.savefig(output / "comparison.png", dpi=150)
     plt.close(fig)
     lines = [
-        "# Measured development results",
+        "# Measured recommendation results",
         "",
         "These are measurements from real Amazon Reviews 2023 data, not CI fixtures.",
-        "The frozen test cohort is small: interpret the values as a reproducible engineering experiment, not evidence of a general recommendation-quality improvement.",
+        f"The frozen test cohort contains {test['test_queries']} queries. A single-seed warm-catalog experiment does not establish a general recommendation-quality improvement.",
         "",
-        "| Model | Domain | History | Queries | Recall@10 | NDCG@10 | MRR | Coverage | p50 ms | p95 ms |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Model | Domain | History | Inference | Queries | Recall@10 | NDCG@10 | MRR | Coverage | p50 ms | p95 ms |",
+        "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in test["results"]:
         lines.append(
-            f"| {row['model']} | {row['domain']} | {row['history_mode']} | {row['queries']} | {row['recall@10']:.4f} | {row['ndcg@10']:.4f} | {row['mrr']:.4f} | {row['coverage']:.4f} | {row['latency_ms_p50']:.3f} | {row['latency_ms_p95']:.3f} |"
+            f"| {row['model']} | {row['domain']} | {row['history_mode']} | {row.get('inference_device', 'not recorded')} | {row['queries']} | {row['recall@10']:.4f} | {row['ndcg@10']:.4f} | {row['mrr']:.4f} | {row['coverage']:.4f} | {row['latency_ms_p50']:.3f} | {row['latency_ms_p95']:.3f} |"
         )
     lines += [
         "",

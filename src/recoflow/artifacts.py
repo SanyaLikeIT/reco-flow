@@ -25,7 +25,7 @@ def save_model(model, directory: Path, metadata: dict) -> None:
         torch.save(model.network.state_dict(), directory / "weights.pt")
 
 
-def load_model(directory: Path):
+def load_model(directory: Path, device: str = "cpu"):
     metadata = json.loads((directory / "model.json").read_text())
     name = metadata["model"]
     if name in {"popular", "itemknn", "als"}:
@@ -45,4 +45,4 @@ def load_model(directory: Path):
     network.load_state_dict(
         torch.load(directory / "weights.pt", map_location="cpu", weights_only=True)
     )
-    return NeuralRecommender(network)
+    return NeuralRecommender(network, device=device)

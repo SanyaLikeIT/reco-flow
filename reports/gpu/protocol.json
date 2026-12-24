@@ -1,0 +1,68 @@
+{
+  "declared_at": "2026-12-24T04:14:41.437265+00:00",
+  "config": {
+    "seed": 42,
+    "data": {
+      "domains": [
+        "All_Beauty",
+        "Health_and_Personal_Care"
+      ],
+      "raw_dir": "data/raw",
+      "output_dir": "data/processed-gpu",
+      "max_users": 60000,
+      "min_user_interactions": 2,
+      "min_item_interactions": 3,
+      "train_before": "2021-01-01T00:00:00",
+      "test_from": "2022-01-01T00:00:00",
+      "chunk_size": 50000,
+      "test_exclude_users_file": "data/processed-gpu/excluded_cpu_test_users.json"
+    },
+    "training": {
+      "output_dir": "artifacts/gpu",
+      "models": [
+        "popular",
+        "itemknn",
+        "als",
+        "causal",
+        "masked"
+      ],
+      "history_modes": [
+        "cross",
+        "single"
+      ],
+      "k": 10,
+      "max_eval_users": 2000,
+      "batch_size": 128,
+      "epochs": 30,
+      "patience": 4,
+      "learning_rate": 0.001,
+      "neural_learning_rates": [
+        0.001,
+        0.003
+      ],
+      "max_length": 64,
+      "dimension": 64,
+      "heads": 4,
+      "layers": 2,
+      "dropout": 0.2,
+      "mask_probability": 0.2,
+      "als_iterations": 15,
+      "als_regularization": 0.1,
+      "als_alpha": 20.0,
+      "knn_neighbors": 100,
+      "device": "cuda"
+    }
+  },
+  "config_sha256": "39d8d363bf3ae71b3a6f4f877a0c665d1f340777e2e9ca765e7e2d85a03694ea",
+  "training_rows": 54533,
+  "catalog_items": 7347,
+  "retained_users": 22708,
+  "test_exclusion_sha256": "fd4745612d53878a937b8e127c7a615a778bd1126d3e1085a3df2eccf2f4df55",
+  "excluded_previously_inspected_profiles": 24,
+  "selection": "Checkpoint and learning rate selected with validation only; test scored once after freeze",
+  "comparison": "Same target-domain catalogs and query identities across cross/single history modes",
+  "qualification": "Exploratory single-seed warm-catalog study; same historical test period as CPU study, with previously inspected CPU test profiles excluded",
+  "classical_training_device": "cpu",
+  "transformer_training_device": "cuda",
+  "planned_test_device": "CPU for classical models; CUDA for Transformers"
+}

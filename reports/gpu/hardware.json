@@ -1,0 +1,18 @@
+{
+  "python": "3.14.10",
+  "kernel": "7.3.9-arch1-1",
+  "torch": "2.16.0+cu135",
+  "cuda_runtime": "13.5",
+  "driver": "620.85.02",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "compute_capability": [
+    8,
+    9
+  ],
+  "vram_mib": 7857.125,
+  "result_device": "cuda:0",
+  "gradient_device": "cuda:0",
+  "finite_forward": true,
+  "finite_backward": true,
+  "peak_allocated_mib": 37.0009765625
+}

@@ -26,7 +26,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["integration: requires a live PostgreSQL or Kafka service", "ui: requires a running API and Streamlit and Chromium"]
+markers = ["integration: requires a live PostgreSQL or Kafka service", "ui: requires a running API and Streamlit and Chromium", "cuda: requires real NVIDIA hardware and CUDA-enabled PyTorch"]
 addopts = "-ra"
 
 [tool.ruff]

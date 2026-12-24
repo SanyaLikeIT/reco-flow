@@ -9,7 +9,13 @@ from recoflow.data import stable_key
 from recoflow.metrics import rank, ranking_metrics
 
 
-def queries(frame: pd.DataFrame, phase: str, max_users: int, seed: int) -> list[dict]:
+def queries(
+    frame: pd.DataFrame,
+    phase: str,
+    max_users: int,
+    seed: int,
+    exclude_users: set[str] | None = None,
+) -> list[dict]:
     if phase not in {"validation", "test"}:
         raise ValueError("Evaluation phase must be validation or test")
     result = []
@@ -17,6 +23,8 @@ def queries(frame: pd.DataFrame, phase: str, max_users: int, seed: int) -> list[
         user: rows.sort_values(["timestamp", "item_id"]) for user, rows in frame.groupby("user_id")
     }
     for user in sorted(groups, key=lambda value: stable_key(value, seed)):
+        if exclude_users and user in exclude_users:
+            continue
         rows = groups[user]
         heldout = rows[rows.split.eq(phase)]
         if heldout.empty:
@@ -64,6 +72,7 @@ def evaluate(model, cases: list[dict], items: list[dict], history_mode: str, k: 
             {
                 "domain": domain,
                 "history_mode": history_mode,
+                "inference_device": getattr(model, "device", "cpu"),
                 **metrics,
                 "latency_ms_p50": float(np.median(latencies)),
                 "latency_ms_p95": float(np.percentile(latencies, 95)),

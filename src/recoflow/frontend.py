@@ -177,7 +177,14 @@ with experiment_tab:
                 or name in {"mrr", "coverage", "latency_ms_p50", "latency_ms_p95", "queries"}
             ]
             st.dataframe(
-                selected[["model", "history_mode", *metric_columns]],
+                selected[
+                    [
+                        "model",
+                        "history_mode",
+                        *(["inference_device"] if "inference_device" in selected else []),
+                        *metric_columns,
+                    ]
+                ],
                 hide_index=True,
                 width="stretch",
             )
@@ -186,6 +193,9 @@ with experiment_tab:
             st.bar_chart(selected.set_index("configuration")[[ndcg]], color="#36745a")
             st.caption(
                 "Full target-domain catalog ranking. Small held-out cohorts have high statistical uncertainty; values do not establish a general cross-domain advantage."
+            )
+            st.caption(
+                "Latency comes from the offline evaluation device shown in the report. API serving has its own measured response latency."
             )
     except (httpx.HTTPError, KeyError):
         st.error("The experimental report is temporarily unavailable.")

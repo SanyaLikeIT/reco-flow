@@ -1,0 +1,12 @@
+{
+  "gpu_environment_unit_api_tests": 27,
+  "cuda_amp_checkpoint_tests": 2,
+  "failures": 0,
+  "skipped": 0,
+  "hardware_report": "hardware.json",
+  "cuda_test_objectives": [
+    "causal",
+    "masked"
+  ],
+  "verification": "Real CUDA AMP forward/backward and optimizer update; CUDA and CPU checkpoint round trip; full unit/API suite"
+}

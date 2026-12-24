@@ -139,8 +139,29 @@ def environment() -> dict:
         "logical_cpus": os.cpu_count(),
         "torch_threads": torch.get_num_threads(),
         "cuda_available": torch.cuda.is_available(),
+        "torch_cuda_version": torch.version.cuda,
         "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+        "gpu_total_memory_mib": torch.cuda.get_device_properties(0).total_memory / 2**20
+        if torch.cuda.is_available()
+        else None,
         "versions": {name: importlib.metadata.version(name) for name in names},
+    }
+
+
+def load_test_exclusions(config: Config) -> tuple[set[str], dict | None]:
+    path = config.data.test_exclude_users_file
+    if path is None:
+        return set(), None
+    data = json.loads(path.read_text())
+    users = data.get("user_ids")
+    if not isinstance(users, list) or not all(
+        isinstance(user, str) and user.startswith("user_") for user in users
+    ):
+        raise ValueError("Test exclusions must contain a user_ids string list")
+    return set(users), {
+        "sha256": digest_file(path),
+        "users": len(set(users)),
+        "source_freeze_sha256": data.get("source_freeze_sha256"),
     }
 
 
@@ -167,6 +188,7 @@ def run_validation(config: Config) -> dict:
         raise FileExistsError("A frozen run already exists; choose a fresh training.output_dir")
     seed_everything(config.seed)
     frame, items = load_prepared(config.data.output_dir)
+    _, exclusions = load_test_exclusions(config)
     train = frame[frame.split.eq("train")].copy()
     cases = queries(frame, "validation", cfg.max_eval_users, config.seed)
     if not cases:
@@ -202,6 +224,12 @@ def run_validation(config: Config) -> dict:
             rates = cfg.neural_learning_rates if name in {"causal", "masked"} else [None]
             best, best_score = None, -1.0
             for candidate, learning_rate in enumerate(rates):
+                model = None
+                training_device = device_for(cfg.device) if name in {"causal", "masked"} else "cpu"
+                if training_device == "cuda":
+                    torch.cuda.empty_cache()
+                    torch.cuda.synchronize()
+                    torch.cuda.reset_peak_memory_stats()
                 start = time.perf_counter()
                 seed_everything(config.seed)
                 parameters, logs = {}, []
@@ -222,7 +250,12 @@ def run_validation(config: Config) -> dict:
                     model, parameters, logs = fit_neural(
                         scope_frame, items, scope_cases, cfg, name, mode, learning_rate, config.seed
                     )
+                if training_device == "cuda":
+                    torch.cuda.synchronize()
                 duration = time.perf_counter() - start
+                peak_memory = (
+                    torch.cuda.max_memory_allocated() / 2**20 if training_device == "cuda" else None
+                )
                 reports = evaluate(model, scope_cases, items, mode, cfg.k)
                 model_id = f"{mode}:{domain + ':' if domain else ''}{name}"
                 relative = Path(mode) / (domain or "all") / name / str(candidate)
@@ -240,6 +273,8 @@ def run_validation(config: Config) -> dict:
                     "path": str(relative),
                     **metadata,
                     "training_seconds": duration,
+                    "training_device": training_device,
+                    "peak_cuda_allocated_mib": peak_memory,
                     "training_log": logs,
                     "validation": reports,
                 }
@@ -268,6 +303,7 @@ def run_validation(config: Config) -> dict:
         "artifact_sha256": hashes,
         "selections": selections,
         "validation_query_count": len(cases),
+        "test_exclusions": exclusions,
         "protocol": "Global timestamp boundaries; first target per user; same cases and target-domain candidate catalog for both history modes; train-only vocabulary; validation-only hyperparameter/checkpoint selection",
     }
     (output / "freeze.json").write_text(json.dumps(frozen, indent=2) + "\n")
@@ -287,6 +323,9 @@ def run_test(run: str | Path) -> dict:
         )
     frozen = json.loads((output / "freeze.json").read_text())
     config = Config.model_validate(frozen["config"])
+    excluded_users, exclusions = load_test_exclusions(config)
+    if exclusions != frozen.get("test_exclusions"):
+        raise ValueError("Test exclusions changed after configuration freeze")
     for filename, field in [("interactions.csv", "data_sha256"), ("items.json", "items_sha256")]:
         if digest_file(config.data.output_dir / filename) != frozen[field]:
             raise ValueError("Prepared data changed after configuration freeze")
@@ -297,7 +336,9 @@ def run_test(run: str | Path) -> dict:
             raise ValueError("Model artifact changed after configuration freeze")
     seed_everything(config.seed)
     frame, items = load_prepared(config.data.output_dir)
-    cases = queries(frame, "test", config.training.max_eval_users, config.seed)
+    cases = queries(
+        frame, "test", config.training.max_eval_users, config.seed, exclude_users=excluded_users
+    )
     if not cases:
         raise ValueError("No comparable final test queries")
     results = []
@@ -308,7 +349,7 @@ def run_test(run: str | Path) -> dict:
             else [case for case in cases if case["domain"] == selection["domain"]]
         )
         reports = evaluate(
-            load_model(output / selection["path"]),
+            load_model(output / selection["path"], device=device_for(config.training.device)),
             scope_cases,
             items,
             selection["history_mode"],
