@@ -1,0 +1,292 @@
+{
+  "info": {
+    "name": "RecoFlow",
+    "description": "Run Profiles before personalized requests. Record/replay retain identical event IDs and timestamps.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
+      "key": "event_id",
+      "value": ""
+    },
+    {
+      "key": "occurred_at",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Readiness",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/ready"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Models",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/models"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profiles",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/users"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Profiles available\", () => pm.expect(pm.response.json().length).to.be.above(0));",
+              "pm.collectionVariables.set(\"user_id\", pm.response.json()[0]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Domains",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/domains"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Items",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/items"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile history",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/users/{{user_id}}/history"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recommendations",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/recommendations?user_id={{user_id}}&model=cross:popular&k=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Record interaction",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/interactions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schema_version\": 1,\n  \"event_id\": \"{{event_id}}\",\n  \"user_id\": \"{{user_id}}\",\n  \"item_id\": 1,\n  \"event_type\": \"view\",\n  \"occurred_at\": \"{{occurred_at}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"event_id\", pm.variables.replaceIn(\"{{$guid}}\"));",
+              "pm.collectionVariables.set(\"occurred_at\", new Date().toISOString());"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replay interaction",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/interactions",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"schema_version\": 1,\n  \"event_id\": \"{{event_id}}\",\n  \"user_id\": \"{{user_id}}\",\n  \"item_id\": 1,\n  \"event_type\": \"view\",\n  \"occurred_at\": \"{{occurred_at}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Idempotent replay\", () => pm.expect(pm.response.json().status).to.eql(\"duplicate\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid K",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/recommendations?user_id={{user_id}}&model=cross:popular&k=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Validation failure\", () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Measured evaluations",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/evaluations"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operational metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/metrics"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Success\", () => pm.expect(pm.response.code).to.be.within(200, 299));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

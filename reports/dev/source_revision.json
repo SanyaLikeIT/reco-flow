@@ -1,0 +1,19 @@
+{
+  "freeze_sha256": "c50db7e4fe3f13477ab49f9af18e7e5a8e193fc7b2e043ba06d5dba2215f7069",
+  "source_sha256": {
+    "config.py": "047c58701a742b49333ac0b205e7cb2a9ca57f7da98dd3a65fe001952807092b",
+    "data.py": "152b567eaad732e0063c874a58e385a3db44c72b08b69f13d29aeea04851e633",
+    "metrics.py": "9e553b5c589c156c8a0a59d018cdb693610953500868e3eb4d118dfd7a4b2b21",
+    "evaluation.py": "a0e05f3fa44395f1a97f538c60342481cad9a69849424f8845f85a8e1aa0a77f",
+    "artifacts.py": "f554a174042f527ea87e547d86f3b3cea6c5faf781cab1aede7355a7d390f41d",
+    "experiment.py": "7c7267a4bc1482ddb60b80273da8b5068150ddab1d3720d00ad6e6b10754e24b",
+    "models/__init__.py": "9a00d7c6011fdf09b21db3a6f35b56dd729c61a8a754023e4d34b70960962ae1",
+    "models/classical.py": "f8ef9a8c8347efd929e57c50ffbecb964c80ef2edc6aa046969446e82b18907f",
+    "models/sequential.py": "6f16a068dd432823e83a26091ad6ab7956e5ed5913b36a36cf778658cf9582d1"
+  },
+  "ml_source_commit": "10bc834afc0b26705e4f332e0ab748440162f92e",
+  "all_frozen_source_hashes_verified_against_commit": true,
+  "later_preprocessing_fix": "e5668f9c7a62e80f40a52e26d318e51e7ac7a283",
+  "prepared_data_after_fix_matches_frozen_run": true,
+  "note": "Historical experiment retained unchanged. The later fix handles an empty training core; the real prepared data and catalog hashes remain identical. No hyperparameters were tuned on the test set."
+}

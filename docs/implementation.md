@@ -9,4 +9,4 @@
 
 Development constraints detected on the implementation machine: Python 3.14, approximately 3 GiB initially available RAM, no Docker executable, and an NVIDIA driver that cannot communicate with the GPU. Use CPU wheels and small development runs; do not claim a GPU run or a successful Compose startup without executing it.
 
-The initial README was supplied by the repository owner and preserved in the initial signed commit. All subsequent implementation occurs on the permanent `feature` branch.
+Verification: the real CPU development experiment and local API/browser scenarios passed. The [full-stack CI run](https://github.com/SanyaLikeIT/reco-flow/actions/runs/51498144016) also passed the real PostgreSQL/Kafka round trip and both browser scenarios. See the current workflow badge for later commits. The larger GPU configuration and Kaggle notebook are supplied for reproduction and remain unexecuted.

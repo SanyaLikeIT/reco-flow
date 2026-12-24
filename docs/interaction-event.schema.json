@@ -1,0 +1,47 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "event_id": {
+      "format": "uuid",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "user_id": {
+      "pattern": "^user_[0-9a-f]{16}$",
+      "title": "User Id",
+      "type": "string"
+    },
+    "item_id": {
+      "exclusiveMinimum": 0,
+      "title": "Item Id",
+      "type": "integer"
+    },
+    "event_type": {
+      "default": "view",
+      "enum": [
+        "view",
+        "like",
+        "review"
+      ],
+      "title": "Event Type",
+      "type": "string"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_id",
+    "item_id"
+  ],
+  "title": "InteractionEvent",
+  "type": "object"
+}

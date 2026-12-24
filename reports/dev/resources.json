@@ -1,0 +1,8 @@
+{
+  "training_interactions": 11130,
+  "users": 2063,
+  "catalog_items": 2528,
+  "estimated_major_tensor_mib": 20.9931640625,
+  "estimate_scope": "Upper bound for one dense logits tensor plus item parameters/gradients/optimizer states; excludes interpreter, attention activations and allocator overhead",
+  "device": "cpu"
+}

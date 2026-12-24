@@ -1,0 +1,56 @@
+{
+  "source": "McAuley-Lab/Amazon-Reviews-2023 official deduplicated 0-core pure-ID files",
+  "seed": 42,
+  "train_before_ms": 1609459200000,
+  "test_from_ms": 1640995200000,
+  "raw_rows": 1182117,
+  "invalid_rows": 0,
+  "deduplicated_rows": 1182117,
+  "domains": {
+    "All_Beauty": {
+      "interactions": 693929,
+      "users": 631986,
+      "items": 112565
+    },
+    "Health_and_Personal_Care": {
+      "interactions": 488188,
+      "users": 461656,
+      "items": 60274
+    }
+  },
+  "full_cross_domain_users": 34038,
+  "train_cross_domain_users": 23163,
+  "eligible_train_users": 10489,
+  "selected_users_before_filtering": 10000,
+  "selected_complete_history_rows": 47585,
+  "initial_cold_item_rows": {
+    "test": 1742,
+    "train": 14903,
+    "validation": 5341
+  },
+  "train_only_core_removed_rows": 36008,
+  "retained_users": 2063,
+  "retained_items": 2528,
+  "retained_rows": 11577,
+  "split_rows": {
+    "test": 33,
+    "train": 11130,
+    "validation": 414
+  },
+  "retained_train_cross_domain_users": 1419,
+  "sampling": "Seeded user hash, eligibility and vocabulary fitted only before train cutoff; all selected histories read before catalog filtering",
+  "manifest": [
+    {
+      "domain": "All_Beauty",
+      "url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/All_Beauty.csv.gz",
+      "bytes": 21954519,
+      "sha256": "54b894e68ad965aa73cdb80d8695c1ed37679c46f38b6f97b21ab0fb585aab24"
+    },
+    {
+      "domain": "Health_and_Personal_Care",
+      "url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Health_and_Personal_Care.csv.gz",
+      "bytes": 15502974,
+      "sha256": "5516d99b9747abff99003a7e1518833c2d64b10196201b6e6e90673bee15964d"
+    }
+  ]
+}
