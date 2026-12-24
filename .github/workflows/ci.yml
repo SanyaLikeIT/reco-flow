@@ -24,8 +24,8 @@ jobs:
           cache: pip
       - name: Install CPU dependencies
         run: |
-          pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
-          pip install -e '.[dev]'
+          pip install -r requirements-cpu.lock
+          pip install -e '.[dev]' --no-deps
       - name: Lint, format, unit tests and API integration
         run: |
           ruff check src tests scripts
@@ -52,6 +52,14 @@ jobs:
       - name: Stack logs
         if: always()
         run: docker compose logs --no-color
+      - name: Preserve Allure-compatible test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: recoflow-test-results
+          path: allure-results/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Stop disposable CI stack
         if: always()
         run: docker compose down --volumes

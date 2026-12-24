@@ -1,10 +1,10 @@
 FROM python:3.14-slim
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md requirements-cpu.lock ./
 COPY src ./src
-RUN python -m pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu \
-    && python -m pip install .
+RUN python -m pip install -r requirements-cpu.lock \
+    && python -m pip install . --no-deps
 COPY configs ./configs
 COPY .streamlit ./.streamlit
 EXPOSE 8000 8501
