@@ -222,7 +222,10 @@ def create_app(settings: Settings | None = None):
 
     @app.get("/evaluations")
     def evaluations():
-        return registry().evaluations()
+        try:
+            return registry().evaluations()
+        except (ValueError, OSError) as exc:
+            raise HTTPException(503, "Evaluation report unavailable or inconsistent") from exc
 
     @app.get("/metrics")
     def operational_metrics(db: Annotated[Session, Depends(database_session)]):

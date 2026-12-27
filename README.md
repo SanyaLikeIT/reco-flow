@@ -65,7 +65,34 @@ checks frozen source, data and artifact hashes before evaluating the final test 
 Every method uses identical per-user targets and full target-domain catalogs with seen
 items excluded. See [the complete methodology](docs/methodology.md).
 
-## Actual measured results
+## Verified CUDA execution
+
+The RTX 4060 Laptop GPU is now accessible with NVIDIA 620.85.02 and PyTorch
+2.16.0+cu135. Real CUDA forward/backward, AMP optimization and CUDA-to-CPU checkpoint
+portability tests passed. The independent CUDA environment is pinned in
+`requirements-cuda135.lock`; the CPU environment remains pinned separately.
+
+[GPU reproduction and evaluation protocol](docs/gpu.md) ·
+[Measured CUDA hardware check](reports/gpu/hardware.json) ·
+[Predeclared larger experiment](reports/gpu/protocol.json)
+
+The larger cohort has 22,708 users, 7,347 items and 54,533 training interactions.
+Previously inspected CPU test profiles are excluded before the new final evaluation.
+CPU and GPU report quality values use different cohorts and do not measure a hardware-caused
+quality improvement. Compare single-domain and cross-domain conditions within each run.
+
+The completed larger experiment uses **93 new test profiles** (52 All Beauty, 41 Health
+and Personal Care), with zero overlap with the earlier CPU test cohort. Across 21 candidate
+fits, peak allocated CUDA tensors reached 106 MiB. Validation selected 15 models.
+The causal cross-domain model achieved Recall@10 = 0.0860 and NDCG@10 = 0.0377 in this run.
+The single-seed sample remains small and does not establish a general quality advantage.
+
+[GPU results and interpretation](reports/gpu/interpretation.md) ·
+[Full GPU-run metrics](reports/gpu/README.md) ·
+[Run summary](reports/gpu/summary.json) ·
+[Actual experiment screen](reports/gpu/interface-metrics.png)
+
+## Measured CPU development results
 
 The CPU development experiment used seed 42, two Torch CPU threads, 223 validation
 queries and **24 final test queries** (9 All Beauty, 15 Health and Personal Care).
@@ -115,13 +142,13 @@ Do not tune additional runs against the already inspected final test set.
 
 `configs/experiment.yaml` supplies a larger configuration. Before using it, inspect
 the prepared dataset size and the generated `resources.json` memory estimate. The estimate
-covers major tensors, not total process memory. No large GPU experiment is claimed.
+covers major tensors only. The measured CUDA follow-up used the separate [GPU configuration](configs/gpu.yaml).
 
 For an RTX 4060 Mobile or Kaggle GPU, install the matching PyTorch 2.16 CUDA build from
 the [official installation selector](https://pytorch.org/get-started/locally/) before
 installing the project, verify `torch.cuda.is_available()`, and retain `device: auto`.
-The CPU lockfile is for CPU environments; GPU environments should install the project
-from `pyproject.toml` after installing the matching CUDA build.
+The CPU lockfile is for CPU environments. On the tested RTX 4060 setup, follow the
+[CUDA lockfile instructions](docs/gpu.md) and use `configs/gpu.yaml` for the recorded protocol.
 [The Kaggle notebook](notebooks/kaggle.ipynb) contains acquisition, preparation, validation
 and final-test cells; it is supplied unexecuted and requires Internet and a compatible runtime.
 The development run's candidate fits took about 33.4 measured seconds in total on the
@@ -247,11 +274,11 @@ postman/           positive, negative and idempotent API requests
 
 ## Verification limits
 
-The recorded real-data run and local API/browser scenarios used CPU and SQLite. The
-implementation machine has no Docker executable and its NVIDIA driver cannot communicate
-with the GPU. The [first full-stack CI run](https://github.com/SanyaLikeIT/reco-flow/actions/runs/51498144016)
+The original development run and local API/browser scenarios used CPU and SQLite.
+After a reboot synchronized the installed kernel and NVIDIA driver, real CUDA execution
+and AMP/checkpoint tests passed on the RTX 4060 Laptop GPU. The machine still has no
+Docker executable. The [first full-stack CI run](https://github.com/SanyaLikeIT/reco-flow/actions/runs/51498144016)
 successfully built and started Compose, verified PostgreSQL/Kafka delivery and duplicate
-processing, and passed both browser scenarios. The badge shows the latest commit status. No local Compose startup, CUDA run,
-Kaggle execution, production deployment or large-scale recommendation improvement is claimed.
-The frozen real test cohort contains only 24 queries and is insufficient for strong
-statistical conclusions.
+processing, and passed both browser scenarios. The badge shows the latest commit status. Local Compose startup, Kaggle execution and production deployment have not been performed.
+The CUDA verification is recorded separately from the original CPU experiment.
+The CPU and CUDA studies have 24 and 93 test queries respectively. Both cohorts are too small for strong statistical conclusions.

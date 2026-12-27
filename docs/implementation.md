@@ -7,6 +7,6 @@
 5. Connect a Streamlit comparison interface and implement API, database, event-contract, and browser tests.
 6. Supply Docker Compose, lightweight CI, a Postman collection, measured reports, and reproducible documentation.
 
-Development constraints detected on the implementation machine: Python 3.14, approximately 3 GiB initially available RAM, no Docker executable, and an NVIDIA driver that cannot communicate with the GPU. Use CPU wheels and small development runs; do not claim a GPU run or a successful Compose startup without executing it.
+The initial development environment used Python 3.14 and CPU wheels. Docker was unavailable locally. The real CPU experiment, API and browser scenarios passed. The [full-stack CI run](https://github.com/SanyaLikeIT/reco-flow/actions/runs/51498144016) also passed the real PostgreSQL/Kafka round trip and both browser scenarios.
 
-Verification: the real CPU development experiment and local API/browser scenarios passed. The [full-stack CI run](https://github.com/SanyaLikeIT/reco-flow/actions/runs/51498144016) also passed the real PostgreSQL/Kafka round trip and both browser scenarios. See the current workflow badge for later commits. The larger GPU configuration and Kaggle notebook are supplied for reproduction and remain unexecuted.
+The later [RTX 4060 CUDA run](gpu.md) used PyTorch 2.16.0+cu135 and 54,533 training interactions. Its final test cohort excluded the previously inspected CPU test profiles. See [the measured report](../reports/gpu/interpretation.md). The optional Kaggle notebook remains unexecuted.

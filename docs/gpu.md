@@ -43,8 +43,10 @@ OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 \
   .venv-gpu/bin/recoflow test --run artifacts/gpu
 
 .venv-gpu/bin/python scripts/export_report.py \
-  --run artifacts/gpu --prepared data/processed-gpu --output reports/gpu
+  --run artifacts/gpu --prepared data/processed-gpu --output artifacts/gpu/report
 ```
+
+For a reproduction, keep the exported files in a fresh directory. The exporter checks the test digest, selected validation records, interactions and catalog before copying the aggregates. It refuses to mix a new freeze with existing source provenance. The published reports in `reports/gpu` describe the original frozen run. Reuse those results when reviewing the study. Choose a new training output directory for an independent run.
 
 ## Device and memory reporting
 
@@ -63,3 +65,13 @@ export DATABASE_URL=sqlite:///data/gpu-app.db
 ```
 
 The regular Streamlit client can connect to this backend. Its metrics table shows the recorded offline inference device when the report provides it. GPU execution alone does not establish a quality or latency advantage; interpret the measured results and cohort restrictions directly.
+
+The CUDA attention backend reported a nondeterministic memory-efficient backward algorithm while deterministic algorithms were requested in warning mode. Seeds, versions, checkpoints and source hashes are recorded, but a bitwise-identical retraining run is not claimed. CPU and GPU report quality values are not a controlled hardware comparison: their cohorts, catalogs and model dimensions differ. Compare history conditions within a run.
+
+## Measured outcome
+
+The frozen run selected 15 models from 21 candidates using 385 validation queries. Final evaluation contains 93 profiles (52 All Beauty, 41 Health and Personal Care), with zero user overlap with the earlier CPU test cohort. Candidate fits took 237.967 seconds in total, and peak allocated CUDA tensors reached 106.038 MiB. Transformer training and offline inference used CUDA; classical models and API serving used CPU.
+
+The cross-domain causal model records 8 top-10 hits, compared with 6 for popularity; the masked model records 3 cross-domain hits versus 5 single-domain hits. These are exploratory observations, not a statistically established general advantage. See [the complete interpretation](../reports/gpu/interpretation.md) and [all per-domain metrics](../reports/gpu/README.md).
+
+The original run passed 27 unit/API tests. The follow-up passed 31 including regression checks and both real CUDA AMP/checkpoint tests. Two browser scenarios and direct HTTP inference checks for both Transformer objectives also passed against the actual trained GPU artifacts served on CPU.

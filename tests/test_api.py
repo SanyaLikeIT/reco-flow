@@ -199,3 +199,20 @@ def test_corrupt_artifacts_fail_readiness(serving):
         assert client.get("/health").status_code == 200
         assert client.get("/ready").status_code == 503
         assert client.get("/models").status_code == 503
+
+
+def test_evaluations_follow_loaded_freeze_and_keep_device(serving):
+    directory = serving.artifact_dir
+    freeze = directory / "freeze.json"
+    test = directory / "test.json"
+    with TestClient(create_app(serving)) as client:
+        row = {"model": "popular", "inference_device": "cpu"}
+        report = {"freeze_sha256": digest_file(freeze), "results": [row]}
+        test.write_text(json.dumps(report))
+        assert client.get("/evaluations").json() == {**report, "phase": "test"}
+        freeze.write_text(json.dumps({**json.loads(freeze.read_text()), "seed": 77}))
+        test.write_text(json.dumps({**report, "freeze_sha256": digest_file(freeze)}))
+        assert client.get("/evaluations").status_code == 503
+        test.write_text("invalid json")
+        assert client.get("/evaluations").status_code == 503
+        assert client.get("/ready").is_success

@@ -1,5 +1,6 @@
 """Lazy artifact loading with catalog and checkpoint integrity checks."""
 
+import hashlib
 import json
 from threading import RLock
 
@@ -15,7 +16,9 @@ class ArtifactRegistry:
         freeze = artifact_dir / "freeze.json"
         if not freeze.exists():
             return
-        self.frozen = json.loads(freeze.read_text())
+        content = freeze.read_bytes()
+        self.freeze_sha256 = hashlib.sha256(content).hexdigest()
+        self.frozen = json.loads(content)
         if digest_file(prepared_dir / "items.json") != self.frozen["items_sha256"]:
             raise ValueError("Serving catalog does not match the frozen model run")
         for path, digest in self.frozen["artifact_sha256"].items():
@@ -65,9 +68,11 @@ class ArtifactRegistry:
         test = self.directory / "test.json"
         if test.exists():
             data = json.loads(test.read_text())
-            if data["freeze_sha256"] != digest_file(self.directory / "freeze.json"):
+            if not isinstance(data, dict) or data.get("freeze_sha256") != self.freeze_sha256:
                 raise ValueError("Test report does not match the frozen models")
-            return {"phase": "test", **data}
+            if not isinstance(data.get("results"), list):
+                raise ValueError("Missing test results")
+            return {**data, "phase": "test"}
         rows = [
             {"id": selection["id"], "model": selection["model"], **row}
             for selection in self.models.values()

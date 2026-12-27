@@ -8,5 +8,25 @@
     "causal",
     "masked"
   ],
-  "verification": "Real CUDA AMP forward/backward and optimizer update; CUDA and CPU checkpoint round trip; full unit/API suite"
+  "verification": "Real CUDA AMP forward/backward and optimizer update; CUDA and CPU checkpoint round trip; full unit/API suite",
+  "browser_tests_on_gpu_trained_artifacts": 2,
+  "api_serving_device": "cpu",
+  "real_cuda_trained_models_verified_via_http": [
+    "cross:causal",
+    "cross:masked"
+  ],
+  "offline_transformer_inference_device": "cuda",
+  "follow_up_checks": {
+    "gpu_environment_unit_api_tests": 31,
+    "cpu_environment_unit_api_tests": 29,
+    "cpu_only_cuda_skips": 2,
+    "playwright_scenarios": 2,
+    "model_artifact_hashes_checked": 33,
+    "frozen_source_hashes_checked": 9,
+    "domains_per_transformer_http_check": 2,
+    "previous_test_profiles": 24,
+    "new_test_profiles": 93,
+    "overlap": 0,
+    "retrained": false
+  }
 }

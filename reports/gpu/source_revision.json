@@ -1,0 +1,19 @@
+{
+  "freeze_sha256": "a3dedd9303e4cef66d9732e8215c640eb889195f6650e0cb19be85cb48770adb",
+  "source_sha256": {
+    "config.py": "16f31d090f872c087c9657f00642838ea7f8e9af8abefe1f303854987a42ed86",
+    "data.py": "1aa1d5b98b85a4065bdda770beccaa4f169f9b2dfeda1b97cef3fe898288361a",
+    "metrics.py": "9e553b5c589c156c8a0a59d018cdb693610953500868e3eb4d118dfd7a4b2b21",
+    "evaluation.py": "02913869e0b84c96ec53d5523db2032dce975757aa8fb5c4a453eae2deac34c3",
+    "artifacts.py": "9c99a095c9ec9e9fcfad654a1a6a1b49ad2b326d8d3baf765224d4a30eebc0ad",
+    "experiment.py": "d6b08db62fed05cf0d6cb6074372d638f6643bdffac24a515469aae78db81467",
+    "models/__init__.py": "9a00d7c6011fdf09b21db3a6f35b56dd729c61a8a754023e4d34b70960962ae1",
+    "models/classical.py": "f8ef9a8c8347efd929e57c50ffbecb964c80ef2edc6aa046969446e82b18907f",
+    "models/sequential.py": "6f16a068dd432823e83a26091ad6ab7956e5ed5913b36a36cf778658cf9582d1"
+  },
+  "ml_source_commit": "6e6e4822c384fd597f7d38b4eb8172eddae0dd55",
+  "all_frozen_source_hashes_verified_against_commit": true,
+  "previous_cpu_test_users": 24,
+  "new_test_users": 93,
+  "test_user_overlap_with_previous_cpu_run": 0
+}

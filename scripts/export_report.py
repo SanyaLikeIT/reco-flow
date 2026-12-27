@@ -14,20 +14,36 @@ import pandas as pd
 
 
 def export(run: Path, prepared: Path, output: Path):
-    output.mkdir(parents=True, exist_ok=True)
-    for name in ["freeze.json", "validation.json", "test.json", "resources.json"]:
-        shutil.copyfile(run / name, output / name)
-    for name in ["statistics.json", "exploration.png"]:
-        shutil.copyfile(prepared / name, output / name)
-    frozen = json.loads((run / "freeze.json").read_text())
-    freeze_digest = hashlib.sha256((run / "freeze.json").read_bytes()).hexdigest()
+    # Bind the test and validation rows to the same frozen model run before writing anything.
+    freeze_bytes = (run / "freeze.json").read_bytes()
+    freeze_digest = hashlib.sha256(freeze_bytes).hexdigest()
+    frozen = json.loads(freeze_bytes)
+    test_bytes = (run / "test.json").read_bytes()
+    test = json.loads(test_bytes)
+    if test.get("freeze_sha256") != freeze_digest:
+        raise ValueError("Test report does not match the frozen models")
+    validation_bytes = (run / "validation.json").read_bytes()
+    candidates = json.loads(validation_bytes)
+    if any(selected not in candidates for selected in frozen["selections"]):
+        raise ValueError("Validation report does not match the selected candidates")
+    for name, field in [("interactions.csv", "data_sha256"), ("items.json", "items_sha256")]:
+        with (prepared / name).open("rb") as file:
+            if hashlib.file_digest(file, "sha256").hexdigest() != frozen[field]:
+                raise ValueError("Prepared data does not match the frozen run")
+
     revision_path = output / "source_revision.json"
     previous = json.loads(revision_path.read_text()) if revision_path.exists() else {}
     revision = {"freeze_sha256": freeze_digest, "source_sha256": frozen["source_sha256"]}
-    if previous.get("freeze_sha256") == freeze_digest:
-        revision.update(previous)
-    revision_path.write_text(json.dumps(revision, indent=2) + "\n")
-    test = json.loads((run / "test.json").read_text())
+    if previous and any(previous.get(key) != value for key, value in revision.items()):
+        raise ValueError("Existing report belongs to another run. Choose a new output directory.")
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "freeze.json").write_bytes(freeze_bytes)
+    (output / "test.json").write_bytes(test_bytes)
+    (output / "validation.json").write_bytes(validation_bytes)
+    shutil.copyfile(run / "resources.json", output / "resources.json")
+    for name in ["statistics.json", "exploration.png"]:
+        shutil.copyfile(prepared / name, output / name)
+    revision_path.write_text(json.dumps({**revision, **previous}, indent=2) + "\n")
     table = pd.DataFrame(test["results"])
     table.to_csv(output / "test_metrics.csv", index=False)
     domains = sorted(table.domain.unique())

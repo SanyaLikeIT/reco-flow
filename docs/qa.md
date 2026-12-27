@@ -64,3 +64,13 @@ The supplied Postman collection was statically validated against the official v2
 **Observed during implementation review:** A single filtering pass could retain the validation item after removing all its training support.
 
 **Resolution:** Apply training-only user/item filtering to a fixed point and build the vocabulary from final training rows. The regression is covered by `test_user_filter_cannot_leave_heldout_only_items_in_catalog`. No published result uses the earlier filtering behavior.
+
+## CUDA verification
+
+`CUBLAS_WORKSPACE_CONFIG=:4096:8 .venv-gpu/bin/pytest -m cuda` exercises real AMP forward/backward, an optimizer update and CUDA-to-CPU checkpoint portability for both Transformer objectives. These two tests are explicitly skipped in CPU-only CI. The original CUDA environment passed 27 unit/API tests. With report regression coverage the suite passed 31 on CUDA and 29 on CPU, with two hardware-only skips on CPU. Two Playwright scenarios passed against the trained GPU artifacts served on CPU. [Measured verification](../reports/gpu/verification.json).
+
+## Report integrity
+
+Run `.venv/bin/pytest -q tests/test_reports.py tests/test_api.py` without downloaded data. The tests check the predeclared configuration, model selection on validation, recorded cohort counts, device labels, CSV parity and weighted metrics. A mismatched test report fails before export. After a backend starts, replacing both the freeze and test files cannot attach the new results to the loaded models. The evaluations endpoint returns 503 on a mismatch. Restart the backend after switching runs.
+
+The public files contain counts and digests only for the test cohorts. The local verification also reconstructed both cohorts from the hash-checked prepared data and compared their profile sets. No identifiers are needed in the public report.

@@ -1,0 +1,15 @@
+{
+  "test_queries": 93,
+  "validation_queries": 385,
+  "train_interactions": 54533,
+  "users": 22708,
+  "items": 7347,
+  "cuda_candidate_fits": 12,
+  "cpu_candidate_fits": 9,
+  "peak_cuda_allocated_mib": 106.03759765625,
+  "candidate_fit_seconds": 237.96706900900017,
+  "new_vs_previous_test_user_overlap": 0,
+  "torch_cuda_version": "13.5",
+  "seed": 42,
+  "bitwise_gpu_retraining_claimed": false
+}

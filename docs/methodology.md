@@ -12,7 +12,7 @@ The default UTC boundaries are:
 - Validation: 2021-01-01 inclusive to 2022-01-01 exclusive.
 - Test: 2022-01-01 inclusive onward.
 
-Global boundaries prevent training on another user's future interactions. The full public files are streamed in chunks into SQLite. Missing identifiers, invalid ratings and invalid timestamps are removed; repeated user-item-domain reviews retain their earliest timestamp. Eligible users have at least three pre-cutoff reviews, and up to 10,000 users are selected by seeded SHA-256 order. Every selected user's available history is acquired before filtering.
+Global boundaries prevent training on another user's future interactions. The full public files are streamed in chunks into SQLite. Missing identifiers, invalid ratings and invalid timestamps are removed; repeated user-item-domain reviews retain their earliest timestamp. In the CPU development configuration, eligible users have at least three pre-cutoff reviews, and up to 10,000 users are selected by seeded SHA-256 order. Every selected user's available history is acquired before filtering.
 
 User and item filtering reaches a fixed point using training rows only (minimum three user interactions and two item interactions in the development configuration). The final vocabulary is derived exclusively from the retained training rows. The resulting cohort contains 2,063 users, 2,528 items, 11,130 training rows, 414 validation rows and 33 test rows. Training histories span both domains for 1,419 retained users.
 
@@ -20,9 +20,9 @@ This is a selected, warm-catalog, active-user cohort. Most initially selected ro
 
 ## Queries and fair comparison
 
-Choose the earliest retained target in each evaluation period for each user. Histories contain only timestamps strictly earlier than the target. For testing, observed validation-period events may appear in context, but they never enter model fitting. At most 300 evaluation users are selected in seeded user order. Users without prior target-domain history are excluded identically in both conditions.
+Choose the earliest retained target in each evaluation period for each user. Histories contain only timestamps strictly earlier than the target. For testing, observed validation-period events may appear in context, but they never enter model fitting. Seeded ordering caps evaluation at 300 users for the CPU study and 2,000 for the CUDA study. Users without prior target-domain history are excluded identically in both conditions.
 
-The realized validation cohort has 223 queries; the final test cohort has 24 (9 All Beauty, 15 Health and Personal Care). A fixed target-domain catalog and identical targets are shared across every model and history condition. Previously observed items are excluded. There is no negative sampling, no future vocabulary expansion and no per-user leave-last-out training leakage.
+The CPU validation cohort has 223 queries. Its final test cohort has 24 (9 All Beauty, 15 Health and Personal Care). A fixed target-domain catalog and identical targets are shared across every model and history condition. Previously observed items are excluded. There is no negative sampling, no future vocabulary expansion and no per-user leave-last-out training leakage.
 
 Cross-domain models train on both domains and receive both histories. Single-domain models are fitted separately on the target domain and receive only that domain's context. Target-domain restriction at ranking isolates the effect of history; unrestricted serving across both domains is an additional application capability.
 
@@ -44,8 +44,14 @@ Seed 42 controls sampling, initialization, shuffling and masks. The development 
 
 Recall@K, NDCG@K, single-target hit rate, complete-ranking MRR, catalog coverage, warm inference p50 and p95 are recorded. Ties are ordered by item ID. Coverage is the union of top-K predictions divided by the domain catalog size. Latency includes scoring and ranking, excludes API/database work and uses one warm-up per model/domain. It is not a GPU benchmark.
 
-The measured run used Python 3.14.10, PyTorch 2.16.0+cpu, two Torch CPU threads and no CUDA device. Detailed versions, parameters, training losses and checksums are in [the frozen report](../reports/dev/freeze.json). Seeds improve reproducibility; GPU bitwise equivalence across platforms is not promised.
+The CPU development run used Python 3.14.10, PyTorch 2.16.0+cpu, two Torch CPU threads and no CUDA device. Detailed versions, parameters, training losses and checksums are in [the frozen report](../reports/dev/freeze.json). Seeds improve reproducibility; GPU bitwise equivalence across platforms is not promised.
 
-The small held-out population, one seed, strong activity filtering and temporal drift limit conclusions. Negative results are retained. The larger configuration is supplied for follow-up measurement; it has not been run on this machine.
+The small held-out population, one seed, strong activity filtering and temporal drift limit conclusions. Negative results are retained.
 
 The measured ML source is independently verified against [commit 10bc834](https://github.com/SanyaLikeIT/reco-flow/commit/10bc834afc0b26705e4f332e0ab748440162f92e). A subsequent preprocessing fix handles an empty training core; regenerating the real cohort after that fix produced identical interaction and catalog hashes. Historical final-test measurements are preserved, and no model was retuned on those test results. See [source provenance](../reports/dev/source_revision.json).
+
+## Larger CUDA follow-up
+
+The later run uses a larger train-only core and explicitly excludes all previously inspected CPU test profiles before fitting. Validation determines checkpoints and learning rates. Final evaluation runs once after the freeze. The resulting 93 test users are disjoint from the earlier 24, within the same historical test period. Each row records its inference device. Transformers evaluate on CUDA and classical models on CPU. [Protocol, restrictions and measured interpretation](../reports/gpu/interpretation.md).
+
+The aggregate metrics weight each domain by its number of eligible test queries. For cross-domain causal prediction the model retrieved one target among 52 All Beauty profiles and seven among 41 Health and Personal Care profiles. Recall@10 is therefore (1 + 7) / 93 = 0.0860. The domain-averaged NDCG values receive the same query weights. See [the full table](../reports/gpu/test_metrics.csv).
